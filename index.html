@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Comfort Systems — Traveler Locator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b3a82"/>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  :root{
+    --bg:#f7fafc; --panel:#ffffffcc; --fg:#0f172a; --muted:#4b5563; --border:#e5e7eb;
+    --accent:#22c55e; --accent2:#3b82f6; --shadow:0 10px 30px rgba(2,6,23,.10);
+    --btn-bg:#0b3a82; --btn-bg-hover:#0a2f6b; --btn-text:#ffffff; --btn-border:#0b3a82;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b1020; --panel:rgba(17,24,39,0.75); --fg:#e5e7eb; --muted:#a3b0c2; --border:#223048; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    color:var(--fg);
+    background:
+      radial-gradient(1200px 600px at 0% 0%, rgba(59,130,246,.16) 0%, transparent 60%),
+      radial-gradient(1200px 600px at 100% -10%, rgba(34,197,94,.16) 0%, transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  header{ position:sticky; top:0; z-index:5; backdrop-filter:saturate(1.2) blur(12px);
+           background:linear-gradient(90deg, rgba(255,255,255,.75), rgba(255,255,255,.55)); border-bottom:1px solid var(--border) }
+  @media (prefers-color-scheme: dark){
+    header{ background:linear-gradient(90deg, rgba(2,6,23,.8), rgba(2,6,23,.6)); }
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 16px}
+  .brand{ display:flex; align-items:center; gap:14px }
+  .logo{ width:170px; height:46px; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:#fff; box-shadow:var(--shadow); border:1px solid var(--border) }
+  .logo img{ width:100%; height:100%; object-fit:contain }
+  .wordmark{ line-height:1 }
+  .wordmark .title{ font-weight:800; letter-spacing:.2px; font-size:18px }
+  .wordmark .subtitle{ font-size:12px; color:var(--muted) }
+  .actions{display:flex; gap:8px; align-items:center}
+  .btn{
+    background:var(--btn-bg); border:1px solid var(--btn-border); color:var(--btn-text);
+    padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700; letter-spacing:.2px;
+    transition: transform .08s ease, background .2s ease, border-color .2s ease; text-decoration:none; display:inline-block; box-shadow:var(--shadow)
+  }
+  .btn:hover{ transform: translateY(-1px); background:var(--btn-bg-hover); border-color:var(--btn-bg-hover) }
+  .btn.primary{ background:var(--btn-bg); border-color:var(--btn-border); color:var(--btn-text) }
+  .content{max-width:1100px;margin:0 auto;padding:18px 16px; display:grid; grid-template-columns:380px 1fr; gap:16px}
+  @media (max-width:980px){ .content{ grid-template-columns:1fr } }
+  .panel{ background:var(--panel); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow); overflow:hidden }
+  .section{ padding:16px 16px 0 16px }
+  h2{ font-size:14px; margin:0 0 8px; font-weight:800; letter-spacing:.3px }
+  label{ font-size:12px; color:var(--muted) }
+  input[type=text], select{ width:100%; padding:12px 14px; border:1px solid var(--border); background:#fff; color:var(--fg); border-radius:12px; outline:none; box-shadow:var(--shadow) }
+  @media (prefers-color-scheme: dark){ input[type=text], select{ background:#0b1220 } }
+  .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+  .results{ padding:16px; display:grid; grid-template-columns:1fr; gap:14px }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow) }
+  .grid{ display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center }
+  .qrbox{ display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end }
+  .qrwrap{ background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:10px }
+  .qrwrap svg{ display:block; width:140px; height:140px; }
+  .muted{ color:var(--muted) }
+  .pill{ display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:rgba(59,130,246,.14); border:1px solid var(--border); font-size:12px }
+  .tip{ font-size:12px; color:var(--muted) }
+  a{ color:#2563eb; text-decoration:none; font-weight:700 }
+  a:hover{ text-decoration:underline }
+  footer{ text-align:center; padding:18px; color:var(--muted) }
+  @media print{ .results{ grid-template-columns:1fr 1fr } .qrwrap svg{ width:160px; height:160px } }
+
+  #installBanner{ position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+    display:none; gap:10px; align-items:center; background:#ffffff; color:#0f172a; border:1px solid #e5e7eb;
+    padding:10px 14px; border-radius:12px; box-shadow:var(--shadow) }
+  #installBanner .close{ cursor:pointer; font-weight:900; padding:0 6px }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px">
+        <div class="brand">
+          <div class="logo" title="Comfort Systems">
+            <img src="assets/comfort-logo.png" alt="Comfort Systems USA"/>
+          </div>
+          <div class="wordmark">
+            <div class="title">Comfort Systems USA</div>
+            <div class="subtitle">Traveler Locator — PWA</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="installBtn" style="display:none">Install App</button>
+          <button class="btn" id="printBtn">Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <aside class="panel">
+      <div class="section">
+        <h2>Center & radius</h2>
+        <div class="row">
+          <div style="flex:2">
+            <label>Center (city, landmark, or campus)</label>
+            <input id="place" type="text" placeholder="e.g., Madison, WI State Capitol"/>
+          </div>
+          <div style="flex:1">
+            <label>Radius (approx)</label>
+            <select id="radius">
+              <option value="0.25">0.25 mi</option>
+              <option value="0.5" selected>0.5 mi</option>
+              <option value="1">1 mi</option>
+              <option value="2">2 mi</option>
+              <option value="5">5 mi</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <div style="flex:1">
+            <label>Optional center coords (lat,lng)</label>
+            <input id="coords" type="text" placeholder="43.0747,-89.3842 (skips lookup)"/>
+          </div>
+        </div>
+      </div>
+      <div class="section" style="padding-bottom:16px">
+        <div class="row">
+          <button class="btn primary" id="generate">Generate</button>
+          <button class="btn" id="demo">Demo (Madison Capitol)</button>
+        </div>
+        <p class="tip">Tip: paste coordinates to skip lookup if your network blocks it.</p>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <div class="section">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <h2>Results</h2>
+          <div class="pill"><span id="status">Idle</span></div>
+        </div>
+      </div>
+      <div class="results" id="out"></div>
+    </section>
+  </main>
+
+  <div id="installBanner">
+    <span>Install this as an app</span>
+    <button class="btn" id="installBannerBtn">Install</button>
+    <span class="close" id="installClose">×</span>
+  </div>
+
+  <footer>© <span id="yr"></span> Comfort Systems USA — Built for young travelers</footer>
+
+<script>
+let deferredPrompt = null;
+const installBtn = document.getElementById('installBtn');
+const installBanner = document.getElementById('installBanner');
+const installBannerBtn = document.getElementById('installBannerBtn');
+const installClose = document.getElementById('installClose');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'inline-block';
+  installBanner.style.display = 'flex';
+});
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = 'none';
+  installBanner.style.display = 'none';
+});
+installBannerBtn.addEventListener('click', ()=>installBtn.click());
+installClose.addEventListener('click', ()=>installBanner.style.display='none');
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+const CATS=[
+  ['Laundromats','laundromat','🧺'],
+  ['Affordable Food','cheap eats OR fast food','🍔'],
+  ['Pharmacies','pharmacy','💊'],
+  ['Urgent Care','urgent care OR immediate care','🩺'],
+  ['Libraries','library','📚'],
+  ['Parks & Nature','park OR nature reserve','🌳'],
+  ['Churches / Places of Worship','church OR mosque OR synagogue OR temple','⛪'],
+  ['Gyms / Fitness','gym OR fitness center','💪'],
+  ['Night Classes / Local Colleges','continuing education OR night classes OR community college OR college OR extension school','🎓'],
+  ['Grocery Stores','grocery store OR supermarket OR food market','🛒'],
+  ['Hotels / Lodging','hotel OR motel OR lodging','🏨']
+];
+const ZOOM_BY_MI = [[0.25,16],[0.5,15],[1,14],[2,13],[5,11]];
+function zoomFor(mi){ for(const [r,z] of ZOOM_BY_MI){ if(mi<=r) return z; } return 10; }
+function esc(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function gUrl(term, place, lat, lng, zoom){
+  if(lat!=null && lng!=null && zoom!=null){
+    return `https://www.google.com/maps/search/${encodeURIComponent(term)}/@${lat},${lng},${zoom}z`;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(term+" near "+place)}`;
+}
+function aUrl(term, place, lat, lng, zoom){
+  if(lat!=null && lng!=null){
+    const base = `https://maps.apple.com/?q=${encodeURIComponent(term)}&ll=${lat},${lng}`;
+    return zoom!=null ? base + `&z=${zoom}` : base;
+  }
+  return `https://maps.apple.com/?q=${encodeURIComponent(term+" near "+place)}`;
+}
+async function geocode(place){
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=${encodeURIComponent(place)}`;
+  try{
+    const r = await fetch(url, {headers:{'Accept':'application/json'}});
+    if(!r.ok) return null;
+    const d = await r.json();
+    if(!d.length) return null;
+    return {lat: parseFloat(d[0].lat).toFixed(6), lng: parseFloat(d[0].lon).toFixed(6)};
+  }catch(e){ return null; }
+}
+function parseCoords(txt){
+  if(!txt) return null;
+  const m = txt.trim().match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if(!m) return null;
+  return {lat: parseFloat(m[1]).toFixed(6), lng: parseFloat(m[2]).toFixed(6)};
+}
+function makeSvgQR(text, cell=6, marginCells=4){
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const svgTag = qr.createSvgTag({cellSize: cell, margin: marginCells});
+  const wrap = document.createElement('div');
+  wrap.className = 'qrwrap';
+  wrap.innerHTML = svgTag;
+  return wrap;
+}
+async function build(){
+  const place = document.getElementById('place').value.trim();
+  if(!place){ alert('Enter a center.'); return; }
+  const radiusMi = parseFloat(document.getElementById('radius').value);
+  const zoom = zoomFor(radiusMi);
+  let coords = parseCoords(document.getElementById('coords').value);
+  if(!coords){ setStatus('Geocoding…'); coords = await geocode(place); }
+  const out=document.getElementById('out'); out.innerHTML='';
+  const header=document.createElement('div'); header.className='card';
+  header.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div><div style="font-weight:900;font-size:16px">Center: ${esc(place)}</div>
+    <div class="muted">Radius (approx): ${radiusMi} mi${coords?` • Centered @ ${coords.lat},${coords.lng} • Zoom ${zoom}`:''}</div></div>
+    <div class="pill">PWA</div>
+  </div>`;
+  out.appendChild(header);
+  CATS.forEach(([label,term,emoji])=>{
+    const g = gUrl(term, place, coords && coords.lat, coords && coords.lng, zoom);
+    const a = aUrl(term, place, coords && coords.lat, coords && coords.lng, zoom);
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML = `<div class="grid">
+      <div>
+        <div style="font-weight:900;font-size:15px">${emoji} ${esc(label)}</div>
+        <div class="muted">Search: ${esc(term)} near ${esc(place)}</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" target="_blank" href="${g}">Open Google</a>
+          <a class="btn" target="_blank" href="${a}">Open Apple</a>
+        </div>
+      </div>
+      <div class="qrbox"></div>
+    </div>`;
+    const qb=card.querySelector('.qrbox');
+    qb.appendChild(makeSvgQR(g, 6, 4));
+    qb.appendChild(makeSvgQR(a, 6, 4));
+    out.appendChild(card);
+  });
+  setStatus('Ready');
+}
+function setStatus(t){ document.getElementById('status').textContent=t; }
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  document.getElementById('generate').addEventListener('click', build);
+  document.getElementById('demo').addEventListener('click', ()=>{
+    document.getElementById('place').value='Madison, WI State Capitol';
+    document.getElementById('coords').value='43.074700,-89.384200';
+    document.getElementById('radius').value='0.5';
+    build();
+  });
+  document.getElementById('printBtn').addEventListener('click',()=>window.print());
+});
+</script>
+</body>
+</html>
